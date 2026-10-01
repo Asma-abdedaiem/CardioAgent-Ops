@@ -1,8 +1,8 @@
 services:
   api-gateway:
     build:
-      context: ..
-      dockerfile: docker/api-gateway/Dockerfile
+      
+      dockerfile: ./docker/api-gateway/Dockerfile
     container_name: api-gateway
     ports:
       - "8000:8000"

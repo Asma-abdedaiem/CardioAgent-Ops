@@ -2,21 +2,29 @@ import os
 import httpx
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from schemas import AnalysisResponse
+from fastapi.middleware.cors import CORSMiddleware
+
 
 AUDIO_ENGINE_URL = os.getenv("AUDIO_ENGINE_URL", "http://audio-engine:8001")
 AGENT_ORCHESTRATOR_URL = os.getenv("AGENT_ORCHESTRATOR_URL", "http://agent-orchestrator:8002")
 
 app = FastAPI(title="CardioAgent-Ops API Gateway", version="1.0.0")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "api-gateway"}
 
-@app.post("/analyze_pcg", response_model=AnalysisResponse)
+@app.post("/analyze_pcg") # response_model=AnalysisResponse
 async def analyze_pcg(file: UploadFile = File(...)):
     if not file.filename.lower().endswith(".wav"):
         raise HTTPException(status_code=400, detail="Seuls les fichiers .wav sont acceptés")
-
+    """
     audio_bytes = await file.read()
 
     async with httpx.AsyncClient(timeout=120.0) as client:
@@ -45,4 +53,5 @@ async def analyze_pcg(file: UploadFile = File(...)):
         prediction=audio_result["label"],
         confidence=audio_result["confidence"],
         report=agent_result["report"],
-    )
+    )"""
+    return file.filename

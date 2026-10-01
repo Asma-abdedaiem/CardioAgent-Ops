@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CardioAgent — PCG Analysis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      max-width: 480px;
+      margin: 60px auto;
+      text-align: center;
+      background: linear-gradient(135deg, #ffe3ec 0%, #e0f0ff 50%, #fff6db 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+      color: #3a3a55;
+    }
+
+    h1 {
+      font-size: 2.2em;
+      margin-bottom: 4px;
+    }
+
+
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.3); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.2); }
+      60% { transform: scale(1); }
+    }
+
+    p.description {
+      color: #6a6a8a;
+      margin-bottom: 28px;
+      font-size: 1.05em;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: white;
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 10px 30px rgba(150, 130, 255, 0.15);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-label {
+      display: inline-block;
+      background: #eef0ff;
+      color: #5b52e8;
+      border: 2px dashed #b8b3ff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      cursor: pointer;
+      font-weight: 500;
+      width: 100%;
+      transition: all 0.2s ease;
+    }
+
+    .file-label:hover {
+      background: #e2e5ff;
+      border-color: #8f86ff;
+    }
+
+    #fileName {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.85em;
+      color: #8a8aa8;
+    }
+
+    button {
+      display: block;
+      margin: 24px auto 0;
+      padding: 12px 36px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05em;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, #ff8fab, #ff6b9d);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255, 107, 157, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 10px 20px rgba(255, 107, 157, 0.45);
+    }
+
+    button:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    pre {
+      text-align: left;
+      background: #f7f7fc;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 24px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 0.9em;
+      color: #444;
+      border: 1px solid #eee;
+    }
+  </style>
+</head>
+<body>
+  <h1>CardioAgent</h1>
+  <p class="description">
+    Upload a heart sound recording (.wav) and let our PCG pipeline take a listen 🎧
+  </p>
+
+  <div class="card">
+    <label class="file-label" for="fileInput">
+      📁 Choose a .wav file
+      <span id="fileName">No file selected yet</span>
+    </label>
+    <input type="file" id="fileInput" accept=".wav" onchange="updateFileName()">
+
+    <button onclick="analyze()">Analyse</button>
+
+    <pre id="result" style="display:none;"></pre>
+  </div>
+
+  <script>
+    function updateFileName() {
+      const fileInput = document.getElementById("fileInput");
+      const fileNameSpan = document.getElementById("fileName");
+      fileNameSpan.textContent = fileInput.files.length
+        ? fileInput.files[0].name
+        : "No file selected yet";
+    }
+
+    async function analyze() {
+      const fileInput = document.getElementById("fileInput");
+      const resultBox = document.getElementById("result");
+      resultBox.style.display = "block";
+
+      if (!fileInput.files.length) {
+        resultBox.textContent = "Please select a .wav file first.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      resultBox.textContent = "Analyzing... 🫀";
+
+      try {
+        const response = await fetch("http://localhost:8000/analyze_pcg", {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          resultBox.textContent = "Error: " + JSON.stringify(data, null, 2);
+          return;
+        }
+
+        resultBox.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        resultBox.textContent = "Request failed: " + err;
+      }
+    }
+  </script>
+</body>
+</html>
