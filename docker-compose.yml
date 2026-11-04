@@ -1,14 +1,24 @@
 services:
   api-gateway:
     build:
-      
-      dockerfile: ./docker/api-gateway/Dockerfile
+      context: ./docker/api-gateway
+      dockerfile: Dockerfile
     container_name: api-gateway
     ports:
       - "8000:8000"
     environment:
       - AUDIO_ENGINE_URL=http://audio-engine:8001
       - AGENT_ORCHESTRATOR_URL=http://agent-orchestrator:8002
+    networks:
+      - docker-network
+
+  audio-engine:
+    build:
+      context: ./audio_engine
+      dockerfile: Dockerfile
+    container_name: audio-engine
+    ports:
+      - "8001:8001"
     networks:
       - docker-network
 
