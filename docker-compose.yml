@@ -15,12 +15,23 @@ services:
   audio-engine:
     build:
       context: ./audio_engine
-      dockerfile: Dockerfile
+      dockerfile: ../docker/audio-engine/Dockerfile
     container_name: audio-engine
+    command: ["sleep", "infinity"] 
     ports:
       - "8001:8001"
+      - "127.0.0.1:8888:8888"                                  # NEW
     environment:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - CARDIO_DATA_ROOT=/data
+      - CARDIO_ARTIFACTS_DIR=/artifacts
+      - JUPYTER_TOKEN=cardio                                   # NEW (dev-only login token)
+    volumes:
+      - ./audio_engine/src:/app/src:z
+      - ./audio_engine/notebooks:/app/notebooks:z              # NEW
+      - ./datasets:/data:z
+      - ./audio_engine/artifacts:/artifacts:z
+      - ./audio_engine/notebooks:/app/notebooks:z
     depends_on:
       mlflow:
         condition: service_healthy

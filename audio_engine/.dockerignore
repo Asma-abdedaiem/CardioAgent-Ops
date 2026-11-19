@@ -1,6 +1,8 @@
 **/__pycache__
 **/*.pyc
 src/mlflow.db
-src/artifacts/
-notebooks/
 .venv
+artifacts/*
+!artifacts/cardio_model.onnx
+.pytest_cache/
+.ipynb_checkpoints/

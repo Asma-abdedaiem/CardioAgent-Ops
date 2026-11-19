@@ -1,1 +1,5 @@
 datasets/
+audio_engine/artifacts/*
+!audio_engine/artifacts/manifest.csv
+!audio_engine/artifacts/cardio_model.onnx
+.ipynb_checkpoints/

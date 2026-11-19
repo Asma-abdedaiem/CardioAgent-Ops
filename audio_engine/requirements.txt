@@ -1,9 +1,46 @@
-librosa
-soundfile
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# core
 numpy
+scipy
 pandas
 scikit-learn
-mlflow
-matplotlib
-seaborn
+imbalanced-learn
 joblib
+tqdm
+psutil
+
+# audio
+librosa
+soundfile
+
+# plotting
+matplotlib
+
+# deep learning (CPU wheels, see note)
+torch
+torchvision
+
+# experiment tracking
+mlflow
+
+# ONNX export and inference
+onnx
+onnxscript
+onnxruntime
+skl2onnx
+
+# API (Step 8)
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+httpx
+
+# notebooks
+ipykernel
+jupyterlab
+
+# tests
+pytest
+pytest-cov
