@@ -37,7 +37,7 @@ else:
 
 PHYSIONET_DIR = DATA_ROOT / "physionet"
 PASCAL_DIR = DATA_ROOT / "pascal"
-OURDATASET_DIR = DATA_ROOT / "ourdataset"  # kfold{1,2,3}/train 66|test 34/{normal,abnormal}
+OURDATASET_DIR = Path(os.getenv("CARDIO_OURDATASET_DIR", DATA_ROOT / "ourdataset"))  # kfold{1,2,3}/train 66|test 34/{normal,abnormal}
 
 MANIFEST_PATH = ARTIFACTS_DIR / "manifest.csv"
 WINDOWS_PATH = ARTIFACTS_DIR / "windows.csv"
