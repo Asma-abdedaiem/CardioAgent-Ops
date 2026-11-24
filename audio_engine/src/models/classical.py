@@ -2,7 +2,13 @@
 from __future__ import annotations
 
 import numpy as np
-from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
+)
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
@@ -12,11 +18,17 @@ import config
 
 
 def _metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
+    # labels=[0, 1] keeps the 2x2 shape even if a class is missing from y_pred
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
     return {
         "accuracy": float(accuracy_score(y_true, y_pred)),
         "precision_abnormal": float(precision_score(y_true, y_pred, pos_label=1, zero_division=0)),
         "recall_abnormal": float(recall_score(y_true, y_pred, pos_label=1, zero_division=0)),
         "f1_abnormal": float(f1_score(y_true, y_pred, pos_label=1, zero_division=0)),
+        "tn": int(tn),
+        "fp": int(fp),
+        "fn": int(fn),
+        "tp": int(tp),
     }
 
 

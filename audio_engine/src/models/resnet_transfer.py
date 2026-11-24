@@ -9,46 +9,19 @@ from torch.utils.data import DataLoader, TensorDataset
 from models.classical import _metrics
 
 
-class ResidualBlock(nn.Module):
-    def __init__(self, channels: int):
-        super().__init__()
-        self.block = nn.Sequential(
-            nn.Conv2d(channels, channels, 3, padding=1),
-            nn.BatchNorm2d(channels),
-            nn.ReLU(),
-            nn.Conv2d(channels, channels, 3, padding=1),
-            nn.BatchNorm2d(channels),
-        )
-        self.relu = nn.ReLU()
-
-    def forward(self, x):
-        return self.relu(x + self.block(x))
-
+from torchvision.models import resnet18, ResNet18_Weights
 
 class ResNetTransfer(nn.Module):
     def __init__(self):
         super().__init__()
-        self.stem = nn.Sequential(
-            nn.Conv2d(1, 32, 3, padding=1), nn.BatchNorm2d(32), nn.ReLU(),
-            nn.MaxPool2d(2),
-        )
-        self.layer1 = ResidualBlock(32)
-        self.layer2 = nn.Sequential(
-            nn.Conv2d(32, 64, 3, stride=2, padding=1),
-            nn.BatchNorm2d(64), nn.ReLU(),
-            ResidualBlock(64),
-        )
-        self.head = nn.Sequential(
-            nn.AdaptiveAvgPool2d(1),
-            nn.Flatten(),
-            nn.Linear(64, 2),
-        )
+        self.net = resnet18(weights=ResNet18_Weights.DEFAULT)
+        self.net.fc = nn.Linear(512, 2)
 
     def forward(self, x):
-        x = self.stem(x)
-        x = self.layer1(x)
-        x = self.layer2(x)
-        return self.head(x)
+        return self.net(x.repeat(1, 3, 1, 1))
+
+
+
 
 
 def train_resnet_transfer(X_train, y_train, X_test, y_test, epochs: int = 12) -> dict[str, float]:
