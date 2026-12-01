@@ -1,0 +1,92 @@
+[
+  {
+    "question": "At what CHA2DS2-VA score is oral anticoagulation recommended in patients with clinical AF, and what is the recommendation at a score of 1?",
+    "expected_answer": "A CHA2DS2-VA score of 2 or more is recommended as an indicator of elevated thromboembolic risk for starting oral anticoagulation (Class I, Level C). A score of 1 should be considered an indicator of elevated risk (Class IIa, Level C).",
+    "source_section": "Atrial_Fibrillation_2024.pdf, p.29, Recommendation Table 6 (also p.9 and p.28)",
+    "type": "threshold"
+  },
+  {
+    "question": "What resting heart rate target does the AF guideline set for rate control, and what changes if symptoms continue?",
+    "expected_answer": "A lenient target of resting heart rate <110 b.p.m. (Class IIa), with stricter control if symptoms continue.",
+    "source_section": "Atrial_Fibrillation_2024.pdf, p.22 (AF-CARE central illustration; repeated pp.23-24)",
+    "type": "threshold"
+  },
+  {
+    "question": "How much should alcohol intake be reduced to as part of AF risk-factor management to reduce recurrence, and what is the class and level of this recommendation?",
+    "expected_answer": "Reducing alcohol consumption to ≤3 standard drinks (≤30 grams of alcohol) per week is recommended (Class I, Level B).",
+    "source_section": "Atrial_Fibrillation_2024.pdf, p.12 and p.66 (risk-factor management recommendations); discussion p.26",
+    "type": "dosing/threshold"
+  },
+  {
+    "question": "For a patient with AF on a vitamin K antagonist, what INR target is recommended, and what should happen if time in therapeutic range stays below 70%?",
+    "expected_answer": "A target INR of 2.0-3.0 is recommended. If the patient fails to maintain an adequate time in therapeutic range (TTR <70%), switching to a DOAC is recommended for eligible patients. Keeping TTR above 70% should be considered for patients who remain on a VKA.",
+    "source_section": "Atrial_Fibrillation_2024.pdf, p.31, anticoagulation recommendation table",
+    "type": "dosing/threshold"
+  },
+  {
+    "question": "How does the 2024 hypertension guideline classify office blood pressure into non-elevated, elevated and hypertension?",
+    "expected_answer": "Non-elevated BP is <120/70 mmHg. Elevated BP is 120/70 to <140/90 mmHg. Hypertension is ≥140/90 mmHg (office BP).",
+    "source_section": "Hypertension_2024.pdf, p.22 (BP classification table, Section 5); elevated BP definition also p.8",
+    "type": "factual"
+  },
+  {
+    "question": "In adults receiving BP-lowering medication, what systolic target is recommended, and what applies if this target is poorly tolerated?",
+    "expected_answer": "Target a systolic BP of 120-129 mmHg if tolerated (Class I, Level A). If treatment is poorly tolerated and this cannot be achieved, target a systolic BP 'as low as reasonably achievable' (ALARA principle), Class I, Level A.",
+    "source_section": "Hypertension_2024.pdf, p.10 and p.15 (treatment target recommendations)",
+    "type": "dosing/threshold"
+  },
+  {
+    "question": "In adults with elevated BP and diabetes, when is drug treatment recommended, and what systolic target applies?",
+    "expected_answer": "After a maximum of 3 months of lifestyle intervention, BP-lowering drug treatment is recommended if confirmed BP is ≥130/80 mmHg (Class I, A). For those on treatment, target systolic BP is 120-129 mmHg if tolerated (Class I, A).",
+    "source_section": "Hypertension_2024.pdf, p.81 (diabetes recommendations; also p.64, Section 9.6)",
+    "type": "dosing/threshold"
+  },
+  {
+    "question": "A patient with obesity has a confirmed office BP of 135/85 mmHg and a predicted 10-year CVD risk of 12%, and has had 3 months of lifestyle therapy. Does the guideline recommend drug treatment?",
+    "expected_answer": "Yes. For people with pre-diabetes or obesity, drug treatment is recommended when confirmed office BP is ≥140/90, or when office BP is 130-139/80-89 and the patient has a predicted 10-year CVD risk ≥10% or high-risk conditions, despite a maximum of 3 months of lifestyle therapy (Class I, A). This patient's BP is in the 130-139/80-89 range with risk ≥10%, so treatment is recommended.",
+    "source_section": "Hypertension_2024.pdf, p.11 and p.81 ('Other conditions' / pre-diabetes or obesity recommendation)",
+    "type": "multi-step reasoning"
+  },
+  {
+    "question": "What LDL-C goal is recommended for patients with chronic coronary syndrome, and what lower goal may be considered after a second vascular event?",
+    "expected_answer": "An LDL-C goal of <1.4 mmol/L (55 mg/dL) and a ≥50% reduction from baseline is recommended (Class I, A). For patients with a second vascular event within 2 years on maximum tolerated statin-based therapy, an even lower goal of <1.0 mmol/L (40 mg/dL) may be considered.",
+    "source_section": "coronary_syndromes_2024.pdf, p.14 (recommendations summary) and p.53 (Section 4 lipid-lowering recommendations)",
+    "type": "dosing/threshold"
+  },
+  {
+    "question": "A patient with chronic coronary syndrome and no indication for oral anticoagulation undergoes PCI with stenting. What is the default antithrombotic regimen and its maximum duration?",
+    "expected_answer": "Dual antiplatelet therapy with aspirin 75-100 mg plus clopidogrel 75 mg daily for up to 6 months is recommended as the default strategy after PCI-stenting (Class I, A).",
+    "source_section": "coronary_syndromes_2024.pdf, p.16 (antithrombotic recommendations after PCI in CCS)",
+    "type": "dosing/threshold"
+  },
+  {
+    "question": "A patient with chronic coronary syndrome is statin intolerant and has not reached the LDL-C goal on ezetimibe. What does the guideline recommend adding, and what is the LDL-C goal?",
+    "expected_answer": "Combination with bempedoic acid is recommended (Class I, B). The goal remains LDL-C <1.4 mmol/L (55 mg/dL) with a ≥50% reduction from baseline.",
+    "source_section": "coronary_syndromes_2024.pdf, p.14 (lipid-lowering recommendations, Section 4)",
+    "type": "multi-step reasoning"
+  },
+  {
+    "question": "How does the 2026 ESC heart failure guideline define HFrEF and HFpEF by LVEF, and what happened to HFmrEF?",
+    "expected_answer": "HFrEF is characterized by LVEF <50% with symptoms and/or signs of HF. HFpEF is LVEF ≥50% with symptoms and/or signs of HF plus objective evidence of cardiac structural and/or functional abnormalities. The HFmrEF phenotype was eliminated.",
+    "source_section": "Heart_Failure_2026.pdf, p.11 (Table 4, New concepts) and p.16 (Section 3, definition and classification)",
+    "type": "factual"
+  },
+  {
+    "question": "How is iron deficiency defined in heart failure, and what does the guideline recommend for a symptomatic HFrEF patient with ferritin 150 ng/mL and TSAT 15%?",
+    "expected_answer": "Iron deficiency is ferritin <100 ng/mL, or ferritin 100-299 ng/mL with TSAT <20%. The patient meets the second criterion. IV iron supplementation is recommended in symptomatic HFrEF with iron deficiency to alleviate HF symptoms (Class I, B1) and should be considered to reduce HF hospitalization (Class IIa, B1).",
+    "source_section": "Heart_Failure_2026.pdf, pp.66-67 (iron deficiency discussion and recommendation table)",
+    "type": "multi-step reasoning"
+  },
+  {
+    "question": "What does the 2026 guideline recommend for rate control in stable patients with HFrEF and AF, and how does this differ from the 2021 version?",
+    "expected_answer": "Beta-blockers are recommended as first-line therapy for short- and long-term rate control in stable patients with HFrEF and AF (Class I, C). In 2021 the recommendation was weaker: beta-blockers should be considered for patients with HF and AF (Class IIa, B).",
+    "source_section": "Heart_Failure_2026.pdf, p.14 (Table 6, Revised recommendations, Section 9)",
+    "type": "factual"
+  },
+  {
+    "question": "Under what combination of symptoms, LVEF and BMI does the guideline say semaglutide or tirzepatide should be considered in heart failure, and does diabetes status matter?",
+    "expected_answer": "They should be considered in patients with symptomatic HF, LVEF ≥45% and BMI ≥30 kg/m², regardless of diabetes status, to reduce body weight and improve exercise capacity and QoL (Class IIa, B1).",
+    "source_section": "Heart_Failure_2026.pdf, p.12 (Table 5, New recommendations, Section 10)",
+    "type": "dosing/threshold"
+  }
+]
