@@ -1,4 +1,4 @@
 .env 
-rag_engine/__pycache__
-rag_engine/docs
+rag_engine/__pycache__/
+rag_engine/docs/
 .deepeval
