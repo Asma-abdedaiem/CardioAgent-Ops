@@ -1,0 +1,5 @@
+pymupdf
+sentence-transformers
+qdrant-client~=1.13
+pydantic>=2
+pytest
