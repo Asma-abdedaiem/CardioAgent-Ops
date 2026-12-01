@@ -66,12 +66,12 @@ SAMPLE_RATE = 2000                     # Hz, required by the spec
 WINDOW_SECONDS = 5                     # spec allows 2s or 5s
 WINDOW_SAMPLES = SAMPLE_RATE * WINDOW_SECONDS
 
-N_FFT = 256                            # ~128 ms window at 2 kHz
-HOP_LENGTH = 64                        # 32 ms -> ~157 frames per 5 s window
-N_MELS = 64
+N_FFT = 256                            # ~128 ms window at 2 kHz, FFT size for spectral analysis
+HOP_LENGTH = 64                        # 32 ms -> ~157 frames per 5 s window, Distance between consecutive analysis frames
+N_MELS = 64                            # Number of Mel bands for the Mel spectrogram
 FMIN = 0.0
 FMAX = SAMPLE_RATE / 2                 # Nyquist = 1000 Hz
-N_MFCC = 20
+N_MFCC = 20                            # Number of MFCCs to compute
 TOP_DB = 80.0   # dynamic range kept in the Mel image
 
 # --------------------------------------------------------------------------

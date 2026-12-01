@@ -22,7 +22,7 @@ torch
 torchvision
 
 # experiment tracking
-mlflow
+mlflow==2.22.0
 
 # ONNX export and inference
 onnx

@@ -6,7 +6,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from models.classical import _metrics
+from models.classical import evaluate   # shared window + recording metrics
 
 
 class TransformerCNN(nn.Module):
@@ -38,7 +38,8 @@ class TransformerCNN(nn.Module):
         return self.classifier(h)
 
 
-def train_transformer_cnn(X_train, y_train, X_test, y_test, epochs: int = 10) -> dict[str, float]:
+def train_transformer_cnn(X_train, y_train, X_test, y_test, rec_test,
+                          epochs: int = 10) -> dict[str, float]:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = TransformerCNN().to(device)
 
@@ -53,7 +54,7 @@ def train_transformer_cnn(X_train, y_train, X_test, y_test, epochs: int = 10) ->
     )
     test_loader = DataLoader(
         TensorDataset(torch.from_numpy(X_test), torch.from_numpy(y_test)),
-        batch_size=16, shuffle=False,
+        batch_size=16, shuffle=False,   # keep the order: rec_test is aligned with it
     )
 
     model.train()
@@ -66,10 +67,12 @@ def train_transformer_cnn(X_train, y_train, X_test, y_test, epochs: int = 10) ->
             opt.step()
 
     model.eval()
-    preds, trues = [], []
+    preds, probs, trues = [], [], []
     with torch.no_grad():
         for xb, yb in test_loader:
-            pred = model(xb.to(device)).argmax(1).cpu().numpy()
-            preds.append(pred)
+            logits = model(xb.to(device)).cpu()
+            preds.append(logits.argmax(1).numpy())
+            probs.append(torch.softmax(logits, dim=1)[:, 1].numpy())   # column 1 = abnormal
             trues.append(yb.numpy())
-    return _metrics(np.concatenate(trues), np.concatenate(preds))
+    return evaluate(np.concatenate(trues), np.concatenate(preds),
+                    np.concatenate(probs), rec_test)

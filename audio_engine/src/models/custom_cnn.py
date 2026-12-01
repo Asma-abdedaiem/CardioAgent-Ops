@@ -7,7 +7,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
 import config
-from models.classical import _metrics   # reuse metric helper
+from models.classical import evaluate   # shared window + recording metrics
 
 
 class CustomCNN(nn.Module):
@@ -31,22 +31,39 @@ class CustomCNN(nn.Module):
         return self.classifier(self.features(x))
 
 
-def train_custom_cnn(X_train, y_train, X_test, y_test, epochs: int = 12) -> dict[str, float]:
+def train_custom_cnn(
+    X_train, y_train, X_test, y_test, rec_test,
+    epochs: int = 12,
+    lr: float = 1e-3,
+    batch_size: int = 32,
+    abnormal_weight_factor: float = 1.0,
+) -> dict[str, float]:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = CustomCNN().to(device)
 
     counts = np.bincount(y_train, minlength=2).astype(np.float32)
-    weights = torch.tensor(counts.sum() / (2.0 * counts), device=device)
+
+    weights = counts.sum() / (2.0 * counts)
+
+    # Give the abnormal class additional importance.
+    weights[1] *= abnormal_weight_factor
+
+    # Keep the average weight equal to 1.
+    weights /= weights.mean()
+
+    weights = torch.tensor(weights, dtype=torch.float32, device=device)
+
     criterion = nn.CrossEntropyLoss(weight=weights)
-    opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+
+    opt = torch.optim.Adam(model.parameters(), lr=lr)
 
     train_loader = DataLoader(
         TensorDataset(torch.from_numpy(X_train), torch.from_numpy(y_train)),
-        batch_size=32, shuffle=True,
+        batch_size=batch_size, shuffle=True,
     )
     test_loader = DataLoader(
         TensorDataset(torch.from_numpy(X_test), torch.from_numpy(y_test)),
-        batch_size=32, shuffle=False,
+        batch_size=32, shuffle=False,   # keep the order: rec_test is aligned with it
     )
 
     model.train()
@@ -59,10 +76,12 @@ def train_custom_cnn(X_train, y_train, X_test, y_test, epochs: int = 12) -> dict
             opt.step()
 
     model.eval()
-    preds, trues = [], []
+    preds, probs, trues = [], [], []
     with torch.no_grad():
         for xb, yb in test_loader:
-            pred = model(xb.to(device)).argmax(1).cpu().numpy()
-            preds.append(pred)
+            logits = model(xb.to(device)).cpu()
+            preds.append(logits.argmax(1).numpy())
+            probs.append(torch.softmax(logits, dim=1)[:, 1].numpy())   # column 1 = abnormal
             trues.append(yb.numpy())
-    return _metrics(np.concatenate(trues), np.concatenate(preds))
+    return evaluate(np.concatenate(trues), np.concatenate(preds),
+                    np.concatenate(probs), rec_test)

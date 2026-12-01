@@ -1,15 +1,14 @@
-"""Lightweight residual network (ResNet-style transfer stand-in)."""
+"""ResNet18 transfer learning (ImageNet weights) on Mel spectrograms."""
 from __future__ import annotations
 
 import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
-
-from models.classical import _metrics
-
-
 from torchvision.models import resnet18, ResNet18_Weights
+
+from models.classical import evaluate   # shared window + recording metrics
+
 
 class ResNetTransfer(nn.Module):
     def __init__(self):
@@ -18,13 +17,11 @@ class ResNetTransfer(nn.Module):
         self.net.fc = nn.Linear(512, 2)
 
     def forward(self, x):
-        return self.net(x.repeat(1, 3, 1, 1))
+        return self.net(x.repeat(1, 3, 1, 1))   # grayscale -> 3 channels
 
 
-
-
-
-def train_resnet_transfer(X_train, y_train, X_test, y_test, epochs: int = 12) -> dict[str, float]:
+def train_resnet_transfer(X_train, y_train, X_test, y_test, rec_test,
+                          epochs: int = 12) -> dict[str, float]:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = ResNetTransfer().to(device)
 
@@ -39,7 +36,7 @@ def train_resnet_transfer(X_train, y_train, X_test, y_test, epochs: int = 12) ->
     )
     test_loader = DataLoader(
         TensorDataset(torch.from_numpy(X_test), torch.from_numpy(y_test)),
-        batch_size=32, shuffle=False,
+        batch_size=32, shuffle=False,   # keep the order: rec_test is aligned with it
     )
 
     model.train()
@@ -52,10 +49,12 @@ def train_resnet_transfer(X_train, y_train, X_test, y_test, epochs: int = 12) ->
             opt.step()
 
     model.eval()
-    preds, trues = [], []
+    preds, probs, trues = [], [], []
     with torch.no_grad():
         for xb, yb in test_loader:
-            pred = model(xb.to(device)).argmax(1).cpu().numpy()
-            preds.append(pred)
+            logits = model(xb.to(device)).cpu()
+            preds.append(logits.argmax(1).numpy())
+            probs.append(torch.softmax(logits, dim=1)[:, 1].numpy())   # column 1 = abnormal
             trues.append(yb.numpy())
-    return _metrics(np.concatenate(trues), np.concatenate(preds))
+    return evaluate(np.concatenate(trues), np.concatenate(preds),
+                    np.concatenate(probs), rec_test)

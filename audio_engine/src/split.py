@@ -43,7 +43,9 @@ def assign_test_folds(rec: pd.DataFrame) -> np.ndarray:
     """
     strata = rec["source"] + "_" + rec["label_name"]
     splitter = StratifiedGroupKFold(
-        n_splits=config.N_FOLDS, shuffle=True, random_state=config.SEED
+        n_splits=config.N_FOLDS,
+        shuffle=True, 
+        random_state=config.SEED
     )
     fold = np.full(len(rec), -1, dtype=int)
     for k, (_, test_idx) in enumerate(splitter.split(rec, strata, groups=group_of(rec))):
