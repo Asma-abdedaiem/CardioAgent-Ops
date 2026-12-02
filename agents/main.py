@@ -31,7 +31,10 @@ async def run(file: UploadFile, prompt: str = Form("")):
                         if update and "final_report" in update:
                             yield sse("final", update["final_report"])
         except Exception as e:
+            import traceback
+            print("========== LANGGRAPH FULL TRACEBACK ==========", flush=True)
+            traceback.print_exc()
+            print("================================================", flush=True)
             yield sse("error", {"message": str(e)})
-        yield sse("done", {})
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")
