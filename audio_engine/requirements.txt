@@ -1,46 +1,19 @@
---extra-index-url https://download.pytorch.org/whl/cpu
+# audio-engine: INFERENCE-ONLY image (training is finished).
+# The full training/benchmark environment is kept in requirements-train.txt.
 
-# core
-numpy
-scipy
-pandas
-scikit-learn
-imbalanced-learn
-joblib
-tqdm
-psutil
-
-# audio
-librosa
-soundfile
-
-# plotting
-matplotlib
-
-# deep learning (CPU wheels, see note)
-torch
-torchvision
-
-# experiment tracking
-mlflow==2.22.0
-
-# ONNX export and inference
-onnx
-onnxscript
-onnxruntime
-skl2onnx
-
-# API (Step 8)
+# --- HTTP API (app.py) ---
 fastapi
-uvicorn[standard]
-python-multipart
-pydantic
-httpx
+uvicorn
+python-multipart        # required by FastAPI to receive UploadFile
 
-# notebooks
-ipykernel
-jupyterlab
+# --- inference (serve.py) ---
+onnxruntime
+numpy
 
-# tests
-pytest
-pytest-cov
+# --- audio (preprocess.py, features.py) ---
+librosa                 # also brings scipy, scikit-learn, numba
+soundfile
+pillow                  # features.py reads/writes the Mel PNG
+
+# --- MLflow client only (tracking.py); same version as the server ---
+mlflow-skinny==2.22.0

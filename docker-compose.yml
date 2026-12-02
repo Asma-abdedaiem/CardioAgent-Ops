@@ -19,20 +19,28 @@ services:
       context: ./audio_engine
       dockerfile: ../docker/audio-engine/Dockerfile
     container_name: audio-engine
-    command: ["sleep", "infinity"]
+    # CHANGED: "command: sleep infinity" removed. The image's CMD now starts the
+    # API (uvicorn app:app, port 8001).
+    # CHANGED: Jupyter port 8888 and JUPYTER_TOKEN removed (jupyterlab is no
+    # longer in the inference-only image).
     ports:
-      - "8001:8001"
-      - "127.0.0.1:8888:8888"
+      - "8001:8001"            # debug access from the host (curl); services use the internal network
     environment:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
       - CARDIO_DATA_ROOT=/data
       - CARDIO_ARTIFACTS_DIR=/artifacts
-      - JUPYTER_TOKEN=cardio
     volumes:
       - ./audio_engine/src:/app/src:z
       - ./audio_engine/notebooks:/app/notebooks:z
       - ./datasets:/data:z
-      - ./audio_engine/artifacts:/artifacts:z
+      - ./audio_engine/artifacts:/artifacts:z    # cardio_model.onnx is read from here
+    # CHANGED: healthcheck added, so "docker compose ps" shows when the model is loaded
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     depends_on:
       mlflow:
         condition: service_healthy
@@ -45,7 +53,7 @@ services:
       dockerfile: docker/agent-orchestrator/Dockerfile
     environment:
       - AUDIO_ENGINE_URL=http://audio-engine:8001
-        - AUDIO_URL=http://audio-engine:8001 # ADDED: matches the variable read by agents/config.py.
+      - AUDIO_URL=http://audio-engine:8001 # ADDED: matches the variable read by agents/config.py.   (CHANGED: indentation fixed)
       - VECTOR_DB_URL=http://vector-db:6333
       - QDRANT_URL=http://vector-db:6333
       - LLM_SERVER_URL=http://llm-server:11434
@@ -62,7 +70,7 @@ services:
   vector-db:
     build:
       context: ./docker/vector-db
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile   # NOTE: the file on disk must be named "Dockerfile" (capital D), not "dockerfile"
     container_name: vector-db
     volumes:
       - qdrant_data:/qdrant/storage     # keeps the index between restarts
