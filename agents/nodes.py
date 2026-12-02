@@ -1,10 +1,12 @@
 # agents/nodes.py
+import asyncio  # ADDED: runs the blocking local retriever without blocking the event loop.
 import json, time, httpx
 from pydantic import ValidationError
 from langgraph.types import StreamWriter
 from agents import config
 from agents.schemas import State, CardioReport
 from agents.prompts import build_prompt
+from rag_engine.retriever import build_query as build_rag_query, retrieve  # ADDED: performs RAG retrieval inside the orchestrator.
 
 # ---------- Node 1: AudioAgent ----------
 async def audio_agent(state: State):
@@ -18,38 +20,28 @@ async def audio_agent(state: State):
         return {"error": f"audio-engine failed: {e}"}
 
 # ---------- Node 2: KnowledgeRAGAgent ----------
-_embedder = _qdrant = None
-
-def _load():
-    global _embedder, _qdrant
-    if _embedder is None:
-        from sentence_transformers import SentenceTransformer
-        from qdrant_client import QdrantClient
-        _embedder = SentenceTransformer(config.EMBED_MODEL)
-        _qdrant = QdrantClient(url=config.VECTOR_URL)
-
-def build_query(audio: dict, user_prompt: str | None) -> str:
-    if audio["label"] == "abnormal":
-        q = "abnormal heart sound murmur diagnostic work-up and management recommendations"
-    else:
-        q = "normal heart sounds follow-up and when to refer"
-    return f"{q}. {user_prompt}" if user_prompt else q
+# CHANGED: embedding-model loading and Qdrant access now happen in this orchestrator.
 
 async def knowledge_rag_agent(state: State):
     if state.get("error"):
         return {}
     try:
-        _load()
-        query = build_query(state["audio_result"], state.get("user_prompt"))
-        hits = _qdrant.query_points(
-            collection_name=config.COLLECTION,
-            query=_embedder.encode(query).tolist(),
-            limit=config.TOP_K).points
-        chunks = [{"text": h.payload["text"], "source": h.payload["source"],
-                   "page": h.payload["page"], "score": h.score}
-                  for h in hits if h.score >= config.MIN_SCORE]
+        query = build_rag_query(state["audio_result"]["label"], state.get("user_prompt"))  # CHANGED: uses the shared RAG query builder.
+        retrieved = await asyncio.to_thread(  # ADDED: moves synchronous embedding and Qdrant work off the event loop.
+            retrieve,  # ADDED: calls the local retriever imported from rag_engine.
+            query=query,  # ADDED: sends the constructed clinical query.
+            top_k=config.TOP_K,  # ADDED: preserves the orchestrator result limit.
+            score_threshold=config.MIN_SCORE,  # ADDED: preserves the orchestrator similarity threshold.
+            collection=config.COLLECTION,  # ADDED: searches the configured Qdrant collection.
+        )  # ADDED: completes the background retrieval call.
+        chunks = [{  # ADDED: converts RetrievedChunk models to the prompt's existing chunk schema.
+            "text": chunk.text,  # ADDED: preserves retrieved guideline text.
+            "source": chunk.title or chunk.doc_id,  # ADDED: maps RAG document metadata to the prompt schema.
+            "page": chunk.page_start,  # ADDED: maps RAG page metadata to the prompt schema.
+            "score": chunk.score,  # ADDED: preserves similarity score.
+        } for chunk in retrieved]  # ADDED: normalizes every retrieved chunk.
         return {"retrieved_chunks": chunks}
-    except Exception:
+    except Exception:  # CHANGED: includes local embedding and Qdrant errors.
         return {"retrieved_chunks": []}      # degrade gracefully: LLM will say "no guideline"
 
 # ---------- Node 3: ReasoningLLMAgent ----------

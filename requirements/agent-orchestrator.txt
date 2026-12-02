@@ -4,6 +4,5 @@ python-multipart
 httpx
 pydantic>=2
 langgraph
-qdrant-client
-sentence-transformers
-mlflow
+qdrant-client  # ADDED: connects the local RAG agent to Qdrant.
+sentence-transformers  # ADDED: creates query embeddings inside the orchestrator.
