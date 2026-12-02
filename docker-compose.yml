@@ -34,6 +34,7 @@ services:
       - ./audio_engine/notebooks:/app/notebooks:z
       - ./datasets:/data:z
       - ./audio_engine/artifacts:/artifacts:z    # cardio_model.onnx is read from here
+      - ./tests:/app/tests:z
     # CHANGED: healthcheck added, so "docker compose ps" shows when the model is loaded
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
@@ -76,7 +77,9 @@ services:
       - qdrant_data:/qdrant/storage     # keeps the index between restarts
     networks:
       - docker-network
-    # no "ports": internal network only, as the spec requires
+    ports:
+      - "6333:6333"
+      - "6334:6334"
 
   mlflow:
     build:

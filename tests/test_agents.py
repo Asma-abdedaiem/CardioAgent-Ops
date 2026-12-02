@@ -10,7 +10,7 @@ def test_valid_report_accepted():
     assert _validate(GOOD, n_chunks=2).audio_finding == "abnormal"
 
 def test_confidence_out_of_range_rejected():
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationErvror):
         CardioReport.model_validate_json(GOOD.replace("0.9", "1.7"))
 
 def test_citation_outside_chunks_rejected():

@@ -7,3 +7,5 @@ audio_engine/artifacts/*
 rag_engine/__pycache__/
 rag_engine/docs/
 .deepeval
+.pyc
+__pycache__/
