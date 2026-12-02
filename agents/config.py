@@ -1,6 +1,8 @@
 # agents/config.py
 import os
 
+MOCK_LLM = os.getenv("MOCK_LLM", "false").lower() == "true"
+
 AUDIO_URL  = os.getenv("AUDIO_URL", "http://localhost:8001")  # FIXED: Python uses # for comments; the old // text caused a syntax error.
 VECTOR_URL = os.getenv("VECTOR_DB_URL",    "http://localhost:6333")
 LLM_URL    = os.getenv("LLM_SERVER_URL",   "http://localhost:11434")
