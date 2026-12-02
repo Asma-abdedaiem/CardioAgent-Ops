@@ -3,3 +3,5 @@ sentence-transformers
 qdrant-client~=1.13
 pydantic>=2
 pytest
+fastapi  # ADDED: serves the RAG HTTP API.
+uvicorn  # ADDED: runs the RAG HTTP API.

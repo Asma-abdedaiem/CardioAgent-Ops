@@ -1,7 +1,7 @@
 # agents/config.py
 import os
 
-AUDIO_URL  = os.getenv("AUDIO_URL", "http://localhost:8001") //api-gateway
+AUDIO_URL  = os.getenv("AUDIO_URL", "http://localhost:8001")  # FIXED: Python uses # for comments; the old // text caused a syntax error.
 VECTOR_URL = os.getenv("VECTOR_DB_URL",    "http://localhost:6333")
 LLM_URL    = os.getenv("LLM_SERVER_URL",   "http://localhost:11434")
 MLFLOW_URI = os.getenv("MLFLOW_TRACKING_URI", "")
