@@ -58,15 +58,42 @@ services:
       - LLM_SERVER_URL=http://llm-server:11434
       - LLM_URL=http://llm-server:11434
       - MLFLOW_TRACKING_URI=http://mlflow:5000
-      - MOCK_LLM=true
+      - MOCK_LLM=false
+      - LLM_MODEL=cardio-llm
     networks:
       - docker-network
     depends_on:
-      - audio-engine
-      - vector-db
-      - mlflow
-      # - llm-server        # re-enable when the llm-server service is added
-    
+      audio-engine:
+        condition: service_healthy
+      vector-db:
+        condition: service_started
+      mlflow:
+        condition: service_healthy
+      llm-server:
+        condition: service_healthy
+
+  llm-server:
+    image: ollama/ollama:latest
+    container_name: llm-server
+    volumes:
+      - ollama_data:/root/.ollama
+      - ./models:/models:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - docker-network
+
   vector-db:
     build:
       context: ./docker/vector-db
@@ -77,7 +104,6 @@ services:
     networks:
       - docker-network
   
-
   mlflow:
     build:
       context: ./docker/mlflow
@@ -98,6 +124,7 @@ services:
 volumes:
   mlflow-data:
   qdrant_data:
+  ollama_data:
 
 networks:
   docker-network:
