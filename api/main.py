@@ -3,9 +3,11 @@ import os
 import json
 import httpx
 
-from fastapi import FastAPI, File, Form, UploadFile, HTTPException
+from fastapi import FastAPI, File, Form, UploadFile, HTTPException, Request  # ADDED: Request is used by the guardrail error handler.
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse  # ADDED: JSONResponse returns structured guardrail errors.
+
+from guardrails import GuardrailError, read_upload_limited, sanitize_prompt, validate_upload  # CHANGED: imports guardrails from the API image's /app root.
 
 AGENT_ORCHESTRATOR_URL = os.getenv(
     "AGENT_ORCHESTRATOR_URL",
@@ -24,6 +26,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.exception_handler(GuardrailError)  # ADDED: converts rejected requests into consistent API responses.
+async def guardrail_handler(request: Request, exc: GuardrailError):  # ADDED: handles validation failures raised by guardrails.
+    return JSONResponse(  # ADDED: returns the machine-readable error code and user-facing message.
+        status_code=exc.status_code,  # ADDED: preserves the guardrail-specific HTTP status.
+        content={"error": exc.code, "message": exc.message},  # ADDED: gives the frontend structured error details.
+    )  # ADDED: completes the guardrail error response.
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "api-gateway"}
@@ -34,16 +44,9 @@ async def analyze_pcg(
     file: UploadFile = File(...),
     prompt: str = Form("Analyze this heart sound")
 ):
-    if not file.filename or not file.filename.lower().endswith(".wav"):
-        raise HTTPException(
-            status_code=400,
-            detail="Only .wav files are accepted"
-        )
-
-    audio_bytes = await file.read()
-
-    if not audio_bytes:
-        raise HTTPException(status_code=400, detail="Empty audio file")
+    audio_bytes = await read_upload_limited(file)  # ADDED: reads the upload with the configured size cap.
+    validate_upload(file.filename or "", audio_bytes, file.content_type)  # ADDED: validates the WAV header and audio properties.
+    clean_prompt = sanitize_prompt(prompt)  # ADDED: normalizes and checks the user's prompt before forwarding it.
 
     async def event_stream():
         async with httpx.AsyncClient(timeout=None) as client:
@@ -58,7 +61,7 @@ async def analyze_pcg(
                             "audio/wav"
                         )
                     },
-                    data={"prompt": prompt}
+                    data={"prompt": clean_prompt or ""}  # CHANGED: forwards only the sanitized prompt.
                 ) as response:
 
                     if response.status_code != 200:
