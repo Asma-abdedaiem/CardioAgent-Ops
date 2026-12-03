@@ -9,3 +9,5 @@ rag_engine/docs/
 .deepeval
 .pyc
 __pycache__/
+audio_engine/src/__pycache__
+.pytest_cache

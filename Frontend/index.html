@@ -76,6 +76,16 @@
       color: #8a8aa8;
     }
 
+    .field-label { display: block; text-align: left; margin: 24px 0 8px; font-weight: 600; color: #5b52e8; } /* ADDED: styles the prompt label. */
+
+    #prompt { width: 100%; min-height: 96px; resize: vertical; padding: 12px 14px; border: 1px solid #d9d8f2; border-radius: 14px; font: inherit; color: #3a3a55; background: #fbfbff; } /* ADDED: styles the prompt input. */
+
+    #prompt:focus { outline: 2px solid #b8b3ff; border-color: #8f86ff; } /* ADDED: highlights the focused prompt input. */
+
+    .answer-label { display: block; text-align: left; margin-top: 28px; font-weight: 600; color: #5b52e8; } /* ADDED: styles the answer label. */
+
+    #llmAnswer { text-align: left; background: #f7f7fc; border-radius: 14px; padding: 16px; margin-top: 8px; min-height: 120px; white-space: pre-wrap; font-family: monospace; font-size: 0.9em; color: #444; border: 1px solid #eee; } /* ADDED: styles the LLM answer area. */
+
     button {
       display: block;
       margin: 24px auto 0;
@@ -128,9 +138,14 @@
     </label>
     <input type="file" id="fileInput" accept=".wav" onchange="updateFileName()">
 
+    <label class="field-label" for="prompt">What would you like to know?</label> <!-- ADDED: labels the user prompt input. -->
+    <textarea id="prompt" placeholder="Ask a question about this heart sound..."></textarea> <!-- ADDED: provides a place to write the prompt. -->
+
     <button onclick="analyze()">Analyse</button>
 
     <pre id="result" style="display:none;"></pre>
+    <span class="answer-label">LLM answer</span> <!-- ADDED: labels the model response area. -->
+    <pre id="llmAnswer">The LLM answer will appear here.</pre> <!-- ADDED: displays the model response. -->
   </div>
 
   <script>
@@ -145,6 +160,8 @@
     async function analyze() {
       const fileInput = document.getElementById("fileInput");
       const resultBox = document.getElementById("result");
+      const promptInput = document.getElementById("prompt"); // ADDED: reads the user's prompt.
+      const answerBox = document.getElementById("llmAnswer"); // ADDED: targets the LLM answer area.
       resultBox.style.display = "block";
 
       if (!fileInput.files.length) {
@@ -154,6 +171,8 @@
 
       const formData = new FormData();
       formData.append("file", fileInput.files[0]);
+      formData.append("prompt", promptInput.value.trim() || "Analyze this heart sound"); // ADDED: sends the prompt to the API gateway.
+      answerBox.textContent = "Waiting for the LLM response..."; // ADDED: clears the previous answer.
 
       resultBox.textContent = "Analyzing... 🫀";
 
@@ -163,16 +182,48 @@
           body: formData,
         });
 
-        const data = await response.json();
-
         if (!response.ok) {
-          resultBox.textContent = "Error: " + JSON.stringify(data, null, 2);
+          const errorText = await response.text(); // ADDED: reads gateway errors without assuming JSON.
+          resultBox.textContent = "Error: " + errorText; // ADDED: displays the request error.
           return;
         }
 
-        resultBox.textContent = JSON.stringify(data, null, 2);
+        const reader = response.body.getReader(); // ADDED: reads the streamed SSE response.
+        const decoder = new TextDecoder(); // ADDED: decodes response bytes into text.
+        let buffer = ""; // ADDED: stores incomplete SSE events between chunks.
+        let streamedAnswer = ""; // ADDED: accumulates streamed LLM tokens.
+
+        const handleEvent = (eventText) => { // ADDED: handles one complete server-sent event.
+          const lines = eventText.split("\n"); // ADDED: separates event metadata from its payload.
+          const eventName = (lines.find(line => line.startsWith("event:")) || "").slice(6).trim(); // ADDED: reads the event type.
+          const dataLine = lines.find(line => line.startsWith("data:")); // ADDED: finds the event payload.
+          if (!dataLine) return; // ADDED: ignores empty events.
+          const payload = JSON.parse(dataLine.slice(5).trim()); // ADDED: decodes the JSON payload.
+
+          if (eventName === "token") { // ADDED: renders streamed LLM tokens immediately.
+            streamedAnswer += payload.token || ""; // ADDED: appends the next token.
+            answerBox.textContent = streamedAnswer; // ADDED: updates the visible answer.
+          } else if (eventName === "final") { // ADDED: renders the validated final report.
+            answerBox.textContent = JSON.stringify(payload, null, 2); // ADDED: formats the final answer.
+          } else if (eventName === "step") { // ADDED: reports workflow progress.
+            resultBox.textContent = "Completed step: " + payload.node; // ADDED: displays the current pipeline step.
+          } else if (eventName === "error") { // ADDED: displays pipeline errors.
+            resultBox.textContent = "Error: " + (payload.message || "Unknown error"); // ADDED: shows the error message.
+          }
+        }; // ADDED: completes the SSE event handler.
+
+        while (true) { // ADDED: reads until the server closes the stream.
+          const { value, done } = await reader.read(); // ADDED: reads the next response chunk.
+          buffer += decoder.decode(value || new Uint8Array(), { stream: !done }); // ADDED: appends decoded data to the buffer.
+          const events = buffer.split("\n\n"); // ADDED: separates complete SSE events.
+          buffer = events.pop() || ""; // ADDED: retains any partial event.
+          events.forEach(handleEvent); // ADDED: processes complete events.
+          if (done) break; // ADDED: exits when streaming finishes.
+        }
+        resultBox.textContent = "Analysis complete."; // ADDED: reports successful completion.
       } catch (err) {
         resultBox.textContent = "Request failed: " + err;
+        answerBox.textContent = "No answer was received."; // ADDED: explains the empty answer state.
       }
     }
   </script>
