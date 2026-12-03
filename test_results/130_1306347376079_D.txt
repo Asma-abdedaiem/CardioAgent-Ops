@@ -1,0 +1,12 @@
+event: step
+data: {"node": "audio"}
+
+event: step
+data: {"node": "rag"}
+
+event: step
+data: {"node": "reasoning"}
+
+event: final
+data: {"audio_finding": "abnormal", "confidence": 0.56, "summary": "The patient has a low-pitched, rumbling diastolic murmur at the apex, which is consistent with mitral regurgitation. There are no other abnormal findings.", "recommendations": ["Refer to cardiology for evaluation of mitral regurgitation"], "cited_sources": [1, 2], "limitations": "The patient's murmur is low-pitched and rumbling, which is consistent with mitral regurgitation. However, the murmur is not loud enough to be heard over the stethoscope, so it is difficult to determine if the murmur is due to mitral regurgitation or another cause."}
+

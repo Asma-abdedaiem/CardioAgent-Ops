@@ -32,7 +32,7 @@ MODEL_PATH = Path(os.getenv("CARDIO_MODEL_PATH", config.ARTIFACTS_DIR / "cardio_
 # PROVISIONAL: the aggregation rule is a project decision still to be made
 # (compare the rules on out-of-fold predictions). "mean" is only a placeholder.
 AGGREGATION = "mean"
-THRESHOLD = 0.5  # decision: abnormal if score >= THRESHOLD
+THRESHOLD = 0.55  # decision: abnormal if score >= THRESHOLD
  
  
 # --------------------------------------------------------------------------
