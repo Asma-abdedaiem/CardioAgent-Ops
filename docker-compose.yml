@@ -60,6 +60,11 @@ services:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
       - MOCK_LLM=false
       - LLM_MODEL=cardio-llm
+      - EMBED_MODEL=/models/multilingual-e5-small
+      - LLM_NUM_PREDICT=${LLM_NUM_PREDICT:-512}
+      - LLM_TIMEOUT_SECONDS=${LLM_TIMEOUT_SECONDS:-180}
+    volumes:
+      - ${HOME}/.local/share/cardioagent/models/multilingual-e5-small:/models/multilingual-e5-small:ro
     networks:
       - docker-network
     depends_on:

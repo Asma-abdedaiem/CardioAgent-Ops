@@ -209,20 +209,22 @@ async def knowledge_rag_agent(state: State):
 # That avoids the runnable-context issue encountered earlier.
 
 async def _call_llm(prompt: str) -> str:
-
     parts = []
 
     payload = {
         "model": config.LLM_MODEL,
         "prompt": prompt,
         "stream": True,
-        "format": "json",
+        "format": CardioReport.model_json_schema(),
         "options": {
-            "temperature": 0.2
+            "temperature": 0.2,
+            "num_predict": config.LLM_NUM_PREDICT,
         },
     }
 
-    async with httpx.AsyncClient(timeout=None) as client:
+    async with httpx.AsyncClient(
+        timeout=config.LLM_TIMEOUT_SECONDS
+    ) as client:
 
         async with client.stream(
             "POST",
@@ -232,21 +234,20 @@ async def _call_llm(prompt: str) -> str:
 
             response.raise_for_status()
 
-            # Ollama returns one JSON object per streamed line.
             async for line in response.aiter_lines():
-
                 if not line:
                     continue
 
                 data = json.loads(line)
 
                 token = data.get("response", "")
-
                 if token:
                     parts.append(token)
 
-    return "".join(parts)
+                if data.get("done"):
+                    break
 
+    return "".join(parts)
 
 # ---------------------------------------------------------
 # LLM HELPER: Validate the generated report

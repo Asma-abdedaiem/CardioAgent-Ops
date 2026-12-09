@@ -9,7 +9,7 @@ QDRANT_URL = os.getenv("VECTOR_DB_URL", "http://localhost:6333")
 COLLECTION = os.getenv("COLLECTION", "esc_guidelines")
 
 # Same model for indexing AND querying. Change it here only.
-EMBED_MODEL = "intfloat/multilingual-e5-small"
+EMBED_MODEL = os.getenv("EMBED_MODEL", "intfloat/multilingual-e5-small")
 EMBED_DIM = 384
 PASSAGE_PREFIX = "passage: "   # e5 models require these prefixes
 QUERY_PREFIX = "query: "

@@ -12,5 +12,12 @@ ourdataset
 
     gaurdrail uses config.yml and rails.co config makes rules for the responses, specifies the model, 
 
-
+Configuration	Recall	Precision	F1
+Baseline	93.20%	52.93%	67.31%
+LR 5e-4	    91.17%	56.85%	69.96%
+LR 1e-4	    89.55%	56.20%	69.05%
+Batch 16	88.28%	59.02%	70.52%
+Batch 64	80.78%	62.64%	70.50%
+Epochs 20	88.47%	60.96%	71.69%
+Abnormal weight 1.5	95.90%	50.59%	66.13%
     
