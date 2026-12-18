@@ -11,3 +11,4 @@ rag_engine/docs/
 __pycache__/
 audio_engine/src/__pycache__
 .pytest_cache
+models/cardioagent.gguf
