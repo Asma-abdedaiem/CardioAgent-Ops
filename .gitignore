@@ -13,6 +13,7 @@ venv/
 datasets/
 rag_engine/docs/
 models/*.gguf
+models/multilingual-e5-small/
 
 # Audio-engine artifacts: only the served model and the manifest are versioned
 audio_engine/artifacts/*
