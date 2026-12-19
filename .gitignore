@@ -1,14 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Secrets
+.env
+
+# Datasets and large local inputs (never committed)
 datasets/
+rag_engine/docs/
+models/*.gguf
+
+# Audio-engine artifacts: only the served model and the manifest are versioned
 audio_engine/artifacts/*
 !audio_engine/artifacts/manifest.csv
 !audio_engine/artifacts/cardio_model.onnx
-.ipynb_checkpoints/
-.env 
-rag_engine/__pycache__/
-rag_engine/docs/
-.deepeval
-.pyc
-__pycache__/
-audio_engine/src/__pycache__
-.pytest_cache
-models/cardioagent.gguf
+!audio_engine/artifacts/cardio_model.onnx.data
+
+# Local MLflow stores (the shared server lives in the mlflow container)
+mlruns/
+mlflow.db
+
+# Tool caches
+.deepeval/
