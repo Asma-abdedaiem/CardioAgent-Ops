@@ -9,7 +9,6 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - AUDIO_ENGINE_URL=http://audio-engine:8001
       - AGENT_ORCHESTRATOR_URL=http://agent-orchestrator:8002
     networks:
       - docker-network
@@ -52,13 +51,10 @@ services:
       dockerfile: docker/agent-orchestrator/Dockerfile
     environment:
       - AUDIO_ENGINE_URL=http://audio-engine:8001
-      - AUDIO_URL=http://audio-engine:8001 # ADDED: matches the variable read by agents/config.py.   (CHANGED: indentation fixed)
       - VECTOR_DB_URL=http://vector-db:6333
-      - QDRANT_URL=http://vector-db:6333
       - LLM_SERVER_URL=http://llm-server:11434
-      - LLM_URL=http://llm-server:11434
       - MLFLOW_TRACKING_URI=http://mlflow:5000
-      - MOCK_LLM=false
+      - MOCK_LLM=${MOCK_LLM:-false}
       - LLM_MODEL=cardio-llm
       - EMBED_MODEL=/models/multilingual-e5-small
       - LLM_NUM_PREDICT=${LLM_NUM_PREDICT:-512}
@@ -104,6 +100,8 @@ services:
       context: ./docker/vector-db
       dockerfile: Dockerfile   # NOTE: the file on disk must be named "Dockerfile" (capital D), not "dockerfile"
     container_name: vector-db
+    ports:
+      - "127.0.0.1:6333:6333"
     volumes:
       - qdrant_data:/qdrant/storage     # keeps the index between restarts
     networks:
