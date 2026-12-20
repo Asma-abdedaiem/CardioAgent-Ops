@@ -9,10 +9,9 @@ in HTTP so the other containers can call it.
 Run (from audio_engine/src):
     uvicorn app:app --host 0.0.0.0 --port 8001
 
-/predict response. Keys 1-5 follow the contract already used by the other
-services (agents/nodes.py + prompts.py read label and confidence; the mock in
-agents/mocks/mock_audio.py shows the full shape). The rest are extras that
-consumers can ignore:
+/predict response. Keys 1-5 are the contract used by the other services
+(agents/nodes.py and agents/prompts.py read label and confidence). The rest
+are extras that consumers can ignore:
 
     label          "normal" | "abnormal"
     confidence     probability of the PREDICTED label, in [0, 1]
