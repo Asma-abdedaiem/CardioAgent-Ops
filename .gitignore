@@ -27,3 +27,4 @@ mlflow.db
 
 # Tool caches
 .deepeval/
+models/*.gguf
