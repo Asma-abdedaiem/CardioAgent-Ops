@@ -54,9 +54,11 @@ def retrieve(
     return []
 
 
-# INTEGRATION-POINT (1/3): called by KnowledgeRAGAgent.
-# Replace with the real AudioAgent output schema when linking.
 def build_query(audio_label: str, user_prompt: str | None = None) -> str:
+
+    """Search query for the knowledge agent: a fixed phrase per audio label,
+    followed by the user's question when there is one."""
+    
     if audio_label.lower() == "normal":
         base = "normal heart sounds S1 S2 cardiac auscultation"
     else:
@@ -67,8 +69,3 @@ def build_query(audio_label: str, user_prompt: str | None = None) -> str:
 
     return base
 
-
-# INTEGRATION-POINT (2/3): this string goes into LangGraph's shared state
-# (state["rag_context"]) and is read by ReasoningLLM-Agent.
-def format_context(chunks: list[RetrievedChunk]) -> str:
-    return "\n\n".join(f"[{c.source}, p.{c.page}]\n{c.text}" for c in chunks)

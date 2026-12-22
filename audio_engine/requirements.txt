@@ -1,5 +1,5 @@
 # audio-engine: INFERENCE-ONLY image (training is finished).
-# The full training/benchmark environment is kept in requirements-train.txt.
+# Training and benchmarking need requirements-train.txt on top of this file.
 
 # --- HTTP API (app.py) ---
 fastapi

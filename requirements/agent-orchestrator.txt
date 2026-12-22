@@ -1,8 +1,9 @@
+# Agent orchestrator image (agents/ + rag_engine/retriever.py)
 fastapi
 uvicorn
 python-multipart
 httpx
 pydantic>=2
 langgraph
-qdrant-client  # ADDED: connects the local RAG agent to Qdrant.
-sentence-transformers  # ADDED: creates query embeddings inside the orchestrator.
+qdrant-client           # vector search in Qdrant
+sentence-transformers   # query embeddings (CPU torch wheel, see Dockerfile)

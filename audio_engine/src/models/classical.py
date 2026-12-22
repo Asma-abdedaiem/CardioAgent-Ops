@@ -24,8 +24,10 @@ from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
  
 import config
- 
-RECORDING_THRESHOLD = 0.5   # keep equal to serve.THRESHOLD (abnormal if mean P >= 0.5)
+
+# Threshold used during the benchmark (abnormal if mean P >= 0.5). The served
+# model uses its own value, serve.THRESHOLD (0.55). 
+RECORDING_THRESHOLD = 0.5   
 
  
 def _metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
