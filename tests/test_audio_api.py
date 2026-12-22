@@ -14,7 +14,7 @@ sys.path.insert(
 
 import app as audio_app
 import config
-
+from serve import AGGREGATION
 
 def make_wav(duration=5.0):
     sr = config.SAMPLE_RATE
@@ -60,7 +60,7 @@ def test_predict_valid_wav(mock_tracking):
     assert 0 <= data["p_abnormal"] <= 1
     assert data["n_segments"] == 1
     assert data["model_version"]
-    assert data["rule"] == "mean"
+    assert data["rule"] == AGGREGATION
     assert isinstance(data["window_probs"], list)
     assert data["latency_ms"] >= 0
 

@@ -1,0 +1,12 @@
+event: step
+data: {"node": "audio"}
+
+event: step
+data: {"node": "rag"}
+
+event: step
+data: {"node": "reasoning"}
+
+event: final
+data: {"audio_finding": "normal", "confidence": 0.48, "summary": "The patient has a normal S1 and S2, with no murmurs or extra sounds.", "recommendations": ["Observe the patient for any changes in symptoms or signs of heart failure"], "cited_sources": [3], "limitations": "The audio is inconclusive."}
+

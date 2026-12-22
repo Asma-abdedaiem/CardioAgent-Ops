@@ -14,6 +14,7 @@ sys.path.insert(
 import config
 import preprocess
 from serve import (
+    MODEL_PATH,
     CardioPredictor,
     aggregate,
     softmax,
@@ -21,7 +22,6 @@ from serve import (
 )
 
 
-MODEL_PATH = Path("/artifacts/cardio_model.onnx")
 
 
 @pytest.fixture(scope="module")

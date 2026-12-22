@@ -4,12 +4,12 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 DOCS_DIR = ROOT / "docs"
 
-# INTEGRATION-POINT: inside docker-network the orchestrator must use http://vector-db:6333
+# Inside docker-network the orchestrator uses http://vector-db:6333
 QDRANT_URL = os.getenv("VECTOR_DB_URL", "http://localhost:6333")
 COLLECTION = os.getenv("COLLECTION", "esc_guidelines")
 
 # Same model for indexing AND querying. Change it here only.
-EMBED_MODEL = "intfloat/multilingual-e5-small"
+EMBED_MODEL = os.getenv("EMBED_MODEL", "intfloat/multilingual-e5-small")
 EMBED_DIM = 384
 PASSAGE_PREFIX = "passage: "   # e5 models require these prefixes
 QUERY_PREFIX = "query: "

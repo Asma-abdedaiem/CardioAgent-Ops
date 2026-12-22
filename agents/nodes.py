@@ -168,17 +168,11 @@ async def knowledge_rag_agent(state: State):
         ]
 
         # Display retrieved chunks during integration testing.
-        print("\n========== RAG RETRIEVAL ==========", flush=True)
-        print(f"Retrieved {len(chunks)} chunks", flush=True)
-
         for i, chunk in enumerate(chunks, 1):
-            print(f"\n--- Chunk {i} ---", flush=True)
-            print(f"Source: {chunk['source']}", flush=True)
-            print(f"Page: {chunk['page']}", flush=True)
-            print(f"Score: {chunk['score']:.4f}", flush=True)
-            print(f"Text: {chunk['text'][:300]}", flush=True)
-
-        print("===================================\n", flush=True)
+            logger.debug(
+                "RAG chunk %d | %s p.%s | score=%.4f | %s",
+                i, chunk["source"], chunk["page"], chunk["score"], chunk["text"][:300],
+            )
 
         return {
             "retrieved_chunks": chunks
@@ -205,24 +199,24 @@ async def knowledge_rag_agent(state: State):
 #   - Read its streamed JSON response.
 #   - Concatenate generated text into one string.
 #
-# This helper does not use LangGraph's StreamWriter.
-# That avoids the runnable-context issue encountered earlier.
 
 async def _call_llm(prompt: str) -> str:
-
     parts = []
 
     payload = {
         "model": config.LLM_MODEL,
         "prompt": prompt,
         "stream": True,
-        "format": "json",
+        "format": CardioReport.model_json_schema(),
         "options": {
-            "temperature": 0.2
+            "temperature": 0.2,
+            "num_predict": config.LLM_NUM_PREDICT,
         },
     }
 
-    async with httpx.AsyncClient(timeout=None) as client:
+    async with httpx.AsyncClient(
+        timeout=config.LLM_TIMEOUT_SECONDS
+    ) as client:
 
         async with client.stream(
             "POST",
@@ -232,21 +226,20 @@ async def _call_llm(prompt: str) -> str:
 
             response.raise_for_status()
 
-            # Ollama returns one JSON object per streamed line.
             async for line in response.aiter_lines():
-
                 if not line:
                     continue
 
                 data = json.loads(line)
 
                 token = data.get("response", "")
-
                 if token:
                     parts.append(token)
 
-    return "".join(parts)
+                if data.get("done"):
+                    break
 
+    return "".join(parts)
 
 # ---------------------------------------------------------
 # LLM HELPER: Validate the generated report
@@ -311,14 +304,6 @@ FALLBACK = {
 #   - Retry once if the output is invalid.
 #   - Return the final report to LangGraph.
 #
-# IMPORTANT:
-#   This function intentionally does NOT accept StreamWriter.
-#   The previous implementation called writer() from the mock
-#   response and triggered:
-#       RuntimeError: Called get_config outside of a runnable context
-#
-#   For now, the report is returned as a complete result.
-#   Token streaming can be reintroduced after integration works.
 
 async def reasoning_llm_agent(state: State):
 

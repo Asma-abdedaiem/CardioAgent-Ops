@@ -1,0 +1,4 @@
+FROM /models/cardioagent.gguf
+
+PARAMETER temperature 0.2
+PARAMETER num_ctx 4096

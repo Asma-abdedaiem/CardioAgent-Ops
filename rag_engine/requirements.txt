@@ -1,7 +1,20 @@
-pymupdf
+# RAG engine: PDF ingestion, indexing, retrieval and evaluation (run on the host)
+
+# --- retrieval (the orchestrator image installs these too) ---
 sentence-transformers
 qdrant-client~=1.13
 pydantic>=2
+
+# --- ingestion / chunking (chunking.py, embed_index.py) ---
+pymupdf
+pymupdf4llm
+langchain-core
+langchain-experimental
+langchain-text-splitters
+
+# --- evaluation question generation (synthesizer.py, needs GROQ_API_KEY) ---
+groq
+python-dotenv
+
+# --- tests ---
 pytest
-fastapi  # ADDED: serves the RAG HTTP API.
-uvicorn  # ADDED: runs the RAG HTTP API.

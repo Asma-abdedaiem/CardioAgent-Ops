@@ -1,0 +1,12 @@
+event: step
+data: {"node": "audio"}
+
+event: step
+data: {"node": "rag"}
+
+event: step
+data: {"node": "reasoning"}
+
+event: final
+data: {"audio_finding": "abnormal", "confidence": 0.59, "summary": "The patient has a low-pitched S3 gallop, which is a common finding in patients with congestive heart failure. The S3 gallop is a low-pitched diastolic sound that occurs just after the second hea sound (S2). It is caused by rapid filling of the ventricles during diastole, and it is often associated with left ventricular dysfunction. The S3 gallop is a common finding in patients with congestive heart failure, but it can also be seen in other conditions such as myocarditis, pericarditis, and severe anemia.", "recommendations": ["Refer to cardiology for further evaluation"], "cited_sources": [1, 2], "limitations": "The S3 gallop is a low-pitched diastolic sound that occurs just after the second hea sound (S2). It is caused by rapid filling of the ventricles during diastole, and it is often associated with left ventricular dysfunction. The S3 gallop is a common finding in patients with congestive heart failure, but it can also be seen in other conditions such as myocarditis, pericarditis, and severe anemia."}
+

@@ -1,0 +1,12 @@
+event: step
+data: {"node": "audio"}
+
+event: step
+data: {"node": "rag"}
+
+event: step
+data: {"node": "reasoning"}
+
+event: final
+data: {"audio_finding": "abnormal", "confidence": 0.68, "summary": "The patient has a low-pitched, rumbling diastolic murmur that is best heard at the apex and radiates to the axilla. This is consistent with a grade 2/6 or 3/6 mitral regurgitation (MR) murmur. The murmur is not associated with a systolic murmur, which would be more suggestive of a tricuspid regurgitation (TR) murmur.", "recommendations": ["Refer to cardiology for evaluation and management", "Consider echocardiogram"], "cited_sources": [1, 2], "limitations": "The murmur is not associated with a systolic murmur, which would be more suggestive of a tricuspid regurgitation (TR) murmur."}
+

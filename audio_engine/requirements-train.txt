@@ -1,0 +1,11 @@
+# audio-engine: training / benchmark environment (Colab, Kaggle or local GPU).
+# Install on top of the inference file:
+#   pip install -r requirements.txt -r requirements-train.txt
+pandas
+scikit-learn
+matplotlib
+torch
+torchvision
+onnx
+mlflow==2.22.0          # same version as the MLflow server
+pyyaml                  # scripts/import_colab_mlflow.py

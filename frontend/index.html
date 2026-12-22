@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CardioAgent — PCG Analysis</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Fredoka', sans-serif;
+      max-width: 480px;
+      margin: 60px auto;
+      text-align: center;
+      background: linear-gradient(135deg, #ffe3ec 0%, #e0f0ff 50%, #fff6db 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+      color: #3a3a55;
+    }
+
+    h1 {
+      font-size: 2.2em;
+      margin-bottom: 4px;
+    }
+
+
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.3); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.2); }
+      60% { transform: scale(1); }
+    }
+
+    p.description {
+      color: #6a6a8a;
+      margin-bottom: 28px;
+      font-size: 1.05em;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: white;
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 10px 30px rgba(150, 130, 255, 0.15);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-label {
+      display: inline-block;
+      background: #eef0ff;
+      color: #5b52e8;
+      border: 2px dashed #b8b3ff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      cursor: pointer;
+      font-weight: 500;
+      width: 100%;
+      transition: all 0.2s ease;
+    }
+
+    .file-label:hover {
+      background: #e2e5ff;
+      border-color: #8f86ff;
+    }
+
+    #fileName {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.85em;
+      color: #8a8aa8;
+    }
+
+    .field-label { display: block; text-align: left; margin: 24px 0 8px; font-weight: 600; color: #5b52e8; } 
+
+    #prompt { width: 100%; min-height: 96px; resize: vertical; padding: 12px 14px; border: 1px solid #d9d8f2; border-radius: 14px; font: inherit; color: #3a3a55; background: #fbfbff; } 
+
+    #prompt:focus { outline: 2px solid #b8b3ff; border-color: #8f86ff; }
+
+    .answer-label { display: block; text-align: left; margin-top: 28px; font-weight: 600; color: #5b52e8; } 
+
+    #llmAnswer { text-align: left; background: #f7f7fc; border-radius: 14px; padding: 16px; margin-top: 8px; min-height: 120px; white-space: pre-wrap; font-family: monospace; font-size: 0.9em; color: #444; border: 1px solid #eee; }
+
+    button {
+      display: block;
+      margin: 24px auto 0;
+      padding: 12px 36px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05em;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, #ff8fab, #ff6b9d);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255, 107, 157, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 10px 20px rgba(255, 107, 157, 0.45);
+    }
+
+    button:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    pre {
+      text-align: left;
+      background: #f7f7fc;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 24px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 0.9em;
+      color: #444;
+      border: 1px solid #eee;
+    }
+
+    #result {
+    text-align: left;
+    background: #f7f7fc;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-top: 20px;
+    font-size: 0.9em;
+  }
+
+  #llmAnswer {
+    text-align: left;
+    background: #f7f7fc;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 8px;
+    min-height: 120px;
+    white-space: pre-wrap;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.95em;
+    color: #444;
+    border: 1px solid #eee;
+  }
+
+  .report-section {
+    margin-bottom: 16px;
+  }
+
+  .report-section strong {
+    display: block;
+    color: #5b52e8;
+    margin-bottom: 5px;
+  }
+
+  .finding {
+    font-size: 1.1em;
+    font-weight: 600;
+  }
+
+  .finding.normal {
+    color: #26966c;
+  }
+
+  .finding.abnormal {
+    color: #dc5578;
+  }
+
+  .finding.inconclusive {
+    color: #b78328;
+  }
+
+  #analyzeButton:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  </style>
+</head>
+<body>
+  <h1>CardioAgent</h1>
+  <p class="description">
+    Upload a heart sound recording (.wav) and let our PCG pipeline take a listen 🎧
+  </p>
+
+  <div class="card">
+    <label class="file-label" for="fileInput">
+      📁 Choose a .wav file
+      <span id="fileName">No file selected yet</span>
+    </label>
+    <input type="file" id="fileInput" accept=".wav" onchange="updateFileName()">
+
+    <label class="field-label" for="prompt">What would you like to know?</label> <!-- ADDED: labels the user prompt input. -->
+    <textarea id="prompt" placeholder="Ask a question about this heart sound..."></textarea> <!-- ADDED: provides a place to write the prompt. -->
+
+    <button id="analyzeButton" onclick="analyze()">Analyse</button>
+
+    <pre id="result" style="display:none;"></pre>
+    <span class="answer-label">LLM answer</span> <!-- ADDED: labels the model response area. -->
+    <pre id="llmAnswer">The LLM answer will appear here.</pre> <!-- ADDED: displays the model response. -->
+  </div>
+
+ <script>
+  function updateFileName() {
+    const fileInput = document.getElementById("fileInput");
+    const fileNameSpan = document.getElementById("fileName");
+
+    fileNameSpan.textContent = fileInput.files.length
+      ? fileInput.files[0].name
+      : "No file selected yet";
+  }
+
+  function renderReport(report) {
+    const answerBox = document.getElementById("llmAnswer");
+    answerBox.innerHTML = "";
+
+    function addSection(title, content, className = "") {
+      if (content === undefined || content === null || content === "") return;
+
+      const section = document.createElement("div");
+      section.className = "report-section";
+
+      const heading = document.createElement("strong");
+      heading.textContent = title;
+
+      const value = document.createElement("div");
+      value.className = className;
+      value.textContent = Array.isArray(content)
+        ? content.map(item => "• " + item).join("\n")
+        : String(content);
+
+      section.append(heading, value);
+      answerBox.appendChild(section);
+    }
+
+    addSection(
+      "Audio finding",
+      report.audio_finding,
+      "finding " + (report.audio_finding || "").toLowerCase()
+    );
+
+    if (report.confidence !== undefined) {
+      addSection(
+        "Confidence",
+        `${(Number(report.confidence) * 100).toFixed(1)}%`
+      );
+    }
+
+    addSection("Summary", report.summary);
+    addSection("Recommendations", report.recommendations);
+    addSection("Limitations", report.limitations);
+  }
+
+  async function analyze() {
+    const fileInput = document.getElementById("fileInput");
+    const resultBox = document.getElementById("result");
+    const answerBox = document.getElementById("llmAnswer");
+    const promptInput = document.getElementById("prompt");
+    const button = document.getElementById("analyzeButton");
+
+    resultBox.style.display = "block";
+
+    if (!fileInput.files.length) {
+      resultBox.textContent = "Please select a .wav file first.";
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+    formData.append(
+      "prompt",
+      promptInput.value.trim() || "Analyze this heart sound"
+    );
+
+    button.disabled = true;
+    answerBox.textContent = "Waiting for analysis...";
+    resultBox.textContent = "Starting analysis...";
+
+    try {
+      const response = await fetch("http://localhost:8000/analyze_pcg", {
+        method: "POST",
+        body: formData
+      });
+
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      let buffer = "";
+      let streamedAnswer = "";
+
+      function handleEvent(eventText) {
+        const lines = eventText.split("\n");
+
+        const eventName = (
+          lines.find(line => line.startsWith("event:")) || ""
+        ).slice(6).trim();
+
+        const dataLine = lines.find(line => line.startsWith("data:"));
+        if (!dataLine) return;
+
+        const payload = JSON.parse(dataLine.slice(5).trim());
+
+        if (eventName === "step") {
+          resultBox.textContent = "Processing: " + payload.node;
+        }
+
+        else if (eventName === "token") {
+          streamedAnswer += payload.token || "";
+          answerBox.textContent = streamedAnswer;
+        }
+
+        else if (eventName === "final") {
+          const report = payload.report || payload;
+          renderReport(report);
+          resultBox.textContent = "Analysis completed successfully.";
+        }
+
+        else if (eventName === "error") {
+          resultBox.textContent =
+            "Analysis error: " + (payload.message || "Unknown error");
+        }
+      }
+
+      while (true) {
+        const { value, done } = await reader.read();
+
+        buffer += decoder.decode(
+          value || new Uint8Array(),
+          { stream: !done }
+        );
+
+        // Handle both LF and CRLF SSE separators.
+        const events = buffer.replace(/\r\n/g, "\n").split("\n\n");
+        buffer = events.pop() || "";
+
+        events.forEach(handleEvent);
+
+        if (done) {
+          if (buffer.trim()) handleEvent(buffer);
+          break;
+        }
+      }
+
+      if (resultBox.textContent.startsWith("Processing:")) {
+        resultBox.textContent = "Analysis stream finished.";
+      }
+
+    } catch (err) {
+      resultBox.textContent = "Request failed: " + err.message;
+      answerBox.textContent = "No report was received.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
